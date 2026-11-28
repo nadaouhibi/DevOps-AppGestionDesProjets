@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -17,13 +16,23 @@ pipeline {
             }
         }
 
-        
-
         stage('Build Frontend') {
             steps {
                 dir('frontend') {
                     sh 'npm install'
                     sh 'npm run build'
+                }
+            }
+        }
+
+        stage('Analyse SonarQube') {
+            steps {
+                dir('backend') {
+                    sh '''
+                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
+                    -Dsonar.projectKey=DevOps-AppGestionDesProjets \
+                    -Dsonar.projectName=DevOps-AppGestionDesProjets
+                    '''
                 }
             }
         }
@@ -37,19 +46,18 @@ pipeline {
 
         stage('Load Images into Minikube') {
             steps {
-              sh '''
-mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
--Dsonar.projectKey=DevOps-AppGestionDesProjets \
--Dsonar.projectName=DevOps-AppGestionDesProjets
-'''
+                sh '''
+                sudo -u nada /usr/bin/minikube image load $BACKEND_IMAGE
+                sudo -u nada /usr/bin/minikube image load $FRONTEND_IMAGE
+                '''
             }
         }
 
         stage('Deploy on Kubernetes') {
             steps {
                 sh '''
-                    sudo -u nada /usr/bin/minikube kubectl -- set image deployment/backend-deployment "*=$BACKEND_IMAGE"
-                    sudo -u nada /usr/bin/minikube kubectl -- set image deployment/frontend-deployment "*=$FRONTEND_IMAGE"
+                sudo -u nada /usr/bin/minikube kubectl -- set image deployment/backend-deployment "*=$BACKEND_IMAGE"
+                sudo -u nada /usr/bin/minikube kubectl -- set image deployment/frontend-deployment "*=$FRONTEND_IMAGE"
                 '''
             }
         }
@@ -57,10 +65,10 @@ mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
         stage('Verify Deployment') {
             steps {
                 sh '''
-                    sudo -u nada /usr/bin/minikube kubectl -- rollout status deployment/backend-deployment --timeout=180s
-                    sudo -u nada /usr/bin/minikube kubectl -- rollout status deployment/frontend-deployment --timeout=180s
-                    sudo -u nada /usr/bin/minikube kubectl -- get pods
-                    sudo -u nada /usr/bin/minikube kubectl -- get services
+                sudo -u nada /usr/bin/minikube kubectl -- rollout status deployment/backend-deployment --timeout=180s
+                sudo -u nada /usr/bin/minikube kubectl -- rollout status deployment/frontend-deployment --timeout=180s
+                sudo -u nada /usr/bin/minikube kubectl -- get pods
+                sudo -u nada /usr/bin/minikube kubectl -- get services
                 '''
             }
         }
@@ -76,4 +84,3 @@ mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
         }
     }
 }
-
