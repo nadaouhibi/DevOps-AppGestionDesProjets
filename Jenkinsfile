@@ -17,19 +17,7 @@ pipeline {
             }
         }
 
-        stage('Analyse SonarQube') {
-            steps {
-                dir('backend') {
-                    withSonarQubeEnv('SonarQube') {
-                        sh '''
-                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
-                            -Dsonar.projectKey=DevOps-AppGestionDesProjets \
-                            -Dsonar.projectName=DevOps-AppGestionDesProjets
-                        '''
-                    }
-                }
-            }
-        }
+        
 
         stage('Build Frontend') {
             steps {
