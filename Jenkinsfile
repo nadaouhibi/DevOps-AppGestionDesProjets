@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -12,6 +13,20 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'mvn clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('Analyse SonarQube') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh '''
+                            mvn sonar:sonar \
+                            -Dsonar.projectKey=DevOps-AppGestionDesProjets \
+                            -Dsonar.projectName=DevOps-AppGestionDesProjets
+                        '''
+                    }
                 }
             }
         }
@@ -64,7 +79,7 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Application built, deployed and verified on Kubernetes!'
+            echo 'SUCCESS: Application built, analyzed and deployed on Kubernetes!'
         }
 
         failure {
@@ -72,3 +87,4 @@ pipeline {
         }
     }
 }
+
