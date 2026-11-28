@@ -49,10 +49,11 @@ pipeline {
 
         stage('Load Images into Minikube') {
             steps {
-                sh '''
-                    sudo -u nada /usr/bin/minikube image load $BACKEND_IMAGE
-                    sudo -u nada /usr/bin/minikube image load $FRONTEND_IMAGE
-                '''
+               sh '''
+mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
+-Dsonar.projectKey=DevOps-AppGestionDesProjets \
+-Dsonar.projectName=DevOps-AppGestionDesProjets
+'''
             }
         }
 
